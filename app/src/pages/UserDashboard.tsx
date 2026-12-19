@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Award, Clock, Lock, Trophy, Users, Volume2, Wifi, WifiOff } from 'lucide-react';
+import { Award, Clock, Lock, Trophy, Users, Volume2 } from 'lucide-react';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { useQuizSync } from '../hooks/useQuizSync';
 import { useSynchronizedTimer } from '../hooks/useSynchronizedTimer';
@@ -742,8 +742,8 @@ function SchoolLogoBadge({
   const src = url || '/school-logo.jpg';
   return (
     <div
-      className={`flex items-center justify-center rounded-2xl border border-slate-700/80 bg-white px-2 py-1.5 shadow-md ${
-        size === 'lg' ? 'h-20 max-w-[140px]' : 'h-14 max-w-[120px]'
+      className={`flex items-center justify-center rounded-2xl border border-slate-700/80 bg-white p-1.5 shadow-md ${
+        size === 'lg' ? 'h-24 max-w-[170px]' : 'h-20 max-w-[140px]'
       }`}
     >
       <img
@@ -758,15 +758,12 @@ function SchoolLogoBadge({
 function ConnectionBadge({ status }: { status: string }) {
   const isOk = status === 'connected';
   return (
-    <div
-      className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-        isOk
-          ? 'bg-emerald-500/15 text-emerald-300'
-          : 'bg-amber-500/15 text-amber-300'
+    <span
+      title={isOk ? 'Connected' : `Disconnected (${status})`}
+      aria-label={isOk ? 'Connected' : 'Disconnected'}
+      className={`inline-block h-3 w-3 shrink-0 rounded-full shadow-sm ${
+        isOk ? 'bg-emerald-500 ring-2 ring-emerald-500/30' : 'bg-red-500 ring-2 ring-red-500/30'
       }`}
-    >
-      {isOk ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-      <span className="capitalize">{status}</span>
-    </div>
+    />
   );
 }
