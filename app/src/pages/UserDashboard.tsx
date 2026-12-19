@@ -586,7 +586,7 @@ export function UserDashboard() {
           {sweepType === 'green' && (
             <div
               key={sweepKey}
-              className="quiz-bow-correct quiz-keep-white pointer-events-none absolute bottom-5 left-1/2 z-30 flex items-center justify-center rounded-t-[100%] rounded-b-xl border-2 border-emerald-300 bg-emerald-600 px-8 py-2.5 text-sm font-black uppercase tracking-widest text-white shadow-2xl"
+              className="quiz-bow-wrong quiz-keep-white pointer-events-none absolute top-5 left-1/2 z-30 flex items-center justify-center rounded-b-[100%] rounded-t-xl border-2 border-emerald-300 bg-emerald-600 px-8 py-2.5 text-sm font-black uppercase tracking-widest text-white shadow-2xl"
             >
               ✓ Correct Answer
             </div>
@@ -594,7 +594,7 @@ export function UserDashboard() {
           {sweepType === 'red' && (
             <div
               key={sweepKey}
-              className="quiz-bow-wrong quiz-keep-white pointer-events-none absolute top-5 left-1/2 z-30 flex items-center justify-center rounded-b-[100%] rounded-t-xl border-2 border-red-300 bg-red-600 px-8 py-2.5 text-sm font-black uppercase tracking-widest text-white shadow-2xl"
+              className="quiz-bow-correct quiz-keep-white pointer-events-none absolute bottom-5 left-1/2 z-30 flex items-center justify-center rounded-t-[100%] rounded-b-xl border-2 border-red-300 bg-red-600 px-8 py-2.5 text-sm font-black uppercase tracking-widest text-white shadow-2xl"
             >
               ✕ Wrong Answer
             </div>
