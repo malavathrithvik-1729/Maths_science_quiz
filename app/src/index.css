@@ -181,24 +181,43 @@
   color: #ffffff !important;
 }
 
-/* Synchronized left-to-right light sweep animation for Correct / Wrong */
-@keyframes quiz-light-sweep {
+/* Left-to-right sweep animations for Correct (green) and Wrong/Passed (red) */
+@keyframes sweep-lr {
   0% {
-    transform: translateX(-115%);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
+    transform: translateX(-110%);
+    opacity: 0.95;
   }
   85% {
-    opacity: 1;
+    opacity: 0.95;
   }
   100% {
-    transform: translateX(115%);
+    transform: translateX(110%);
     opacity: 0;
   }
 }
 
-.animate-quiz-sweep {
-  animation: quiz-light-sweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.quiz-sweep-green {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(34, 197, 94, 0.25) 25%,
+    rgba(74, 222, 128, 0.95) 50%,
+    rgba(34, 197, 94, 0.25) 75%,
+    transparent 100%
+  );
+  box-shadow: 0 0 36px 8px rgba(34, 197, 94, 0.65);
+  animation: sweep-lr 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.quiz-sweep-red {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(239, 68, 68, 0.25) 25%,
+    rgba(248, 113, 113, 0.95) 50%,
+    rgba(239, 68, 68, 0.25) 75%,
+    transparent 100%
+  );
+  box-shadow: 0 0 36px 8px rgba(239, 68, 68, 0.65);
+  animation: sweep-lr 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

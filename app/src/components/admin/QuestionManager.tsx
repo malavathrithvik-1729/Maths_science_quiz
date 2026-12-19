@@ -17,7 +17,6 @@ interface QuestionManagerProps {
   questions: Question[];
   roundConfigs: RoundConfig[];
   schoolLogoUrl?: string | null;
-  rulesImages?: string[];
   onRefresh: () => Promise<void>;
 }
 
@@ -25,7 +24,6 @@ export function QuestionManager({
   questions,
   roundConfigs,
   schoolLogoUrl,
-  rulesImages = [],
   onRefresh,
 }: QuestionManagerProps) {
   const [selectedRound, setSelectedRound] = useState<1 | 2 | 3 | 4>(1);
@@ -48,7 +46,6 @@ export function QuestionManager({
   const [configDraft, setConfigDraft] = useState<Partial<RoundConfig>>({});
   const [savingConfig, setSavingConfig] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
-  const [uploadingRulesImg, setUploadingRulesImg] = useState(false);
   const [showCleanAllModal, setShowCleanAllModal] = useState(false);
   const [cleanConfirmText, setCleanConfirmText] = useState('');
   const [cleaningAll, setCleaningAll] = useState(false);
@@ -128,50 +125,6 @@ export function QuestionManager({
     if (!error) {
       await onRefresh();
       setFeedback({ type: 'ok', msg: 'School logo removed.' });
-    }
-  };
-
-  const currentRoundRulesImg = rulesImages[selectedRound - 1] || '';
-
-  const handleRulesImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingRulesImg(true);
-    setFeedback(null);
-    try {
-      const url = await uploadImage(file, `rules/round-${selectedRound}`);
-      const next = [...rulesImages];
-      while (next.length < 4) next.push('');
-      next[selectedRound - 1] = url;
-      const { error } = await supabase
-        .from('quiz_state')
-        .update({ rules_images: next })
-        .eq('id', 1);
-      if (error) throw error;
-      await onRefresh();
-      setFeedback({ type: 'ok', msg: `Round ${selectedRound} rules image updated.` });
-    } catch (err) {
-      setFeedback({
-        type: 'err',
-        msg: err instanceof Error ? err.message : 'Failed to upload rules image.',
-      });
-    } finally {
-      setUploadingRulesImg(false);
-      e.target.value = '';
-    }
-  };
-
-  const handleRemoveRulesImage = async () => {
-    const next = [...rulesImages];
-    while (next.length < 4) next.push('');
-    next[selectedRound - 1] = '';
-    const { error } = await supabase
-      .from('quiz_state')
-      .update({ rules_images: next })
-      .eq('id', 1);
-    if (!error) {
-      await onRefresh();
-      setFeedback({ type: 'ok', msg: `Round ${selectedRound} rules image removed.` });
     }
   };
 
@@ -459,56 +412,6 @@ export function QuestionManager({
             <button
               type="button"
               onClick={handleRemoveLogo}
-              className="rounded-xl bg-slate-800 px-3 py-2 text-xs text-slate-300 hover:bg-slate-700"
-            >
-              Remove
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Round Rules Image Configuration */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <div className="flex items-center gap-4">
-          <div className="flex h-16 w-28 items-center justify-center rounded-xl border border-slate-700 bg-slate-950 p-1.5">
-            {currentRoundRulesImg ? (
-              <img
-                src={currentRoundRulesImg}
-                alt={`Round ${selectedRound} Rules`}
-                className="max-h-full max-w-full object-contain"
-              />
-            ) : (
-              <span className="text-[11px] font-medium text-slate-500">No Rules Img</span>
-            )}
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-white">
-              Round {selectedRound} Rules Image
-            </h3>
-            <p className="text-xs text-slate-400">
-              Displayed full-screen on Admin and Public dashboards before Round {selectedRound} starts.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <label className="cursor-pointer rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">
-            {uploadingRulesImg
-              ? 'Uploading...'
-              : currentRoundRulesImg
-                ? `Replace Round ${selectedRound} Rules`
-                : `Upload Round ${selectedRound} Rules`}
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleRulesImageUpload}
-              disabled={uploadingRulesImg}
-              className="hidden"
-            />
-          </label>
-          {currentRoundRulesImg && (
-            <button
-              type="button"
-              onClick={handleRemoveRulesImage}
               className="rounded-xl bg-slate-800 px-3 py-2 text-xs text-slate-300 hover:bg-slate-700"
             >
               Remove

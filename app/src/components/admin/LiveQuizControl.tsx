@@ -14,6 +14,7 @@ import {
   Sparkles,
   Trophy,
   Upload,
+  Users,
   Volume2,
   VolumeX,
   X,
@@ -37,9 +38,6 @@ import {
   type QuizState,
   type RoundConfig,
 } from '../../types/quiz';
-import { RoundRulesCard } from '../RoundRulesContent';
-import { HouseScoreboardSection } from '../HouseScoreboardSection';
-import { ResultSweepOverlay } from '../ResultSweepOverlay';
 
 interface LiveQuizControlProps {
   quizState: QuizState;
@@ -72,7 +70,6 @@ export function LiveQuizControl({
   const [adjustDelta, setAdjustDelta] = useState<string>('0');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [uploadingIntro, setUploadingIntro] = useState<boolean>(false);
-  const [uploadingRules, setUploadingRules] = useState<boolean>(false);
 
   useTimerBgm({
     timerStatus: quizState.timer_status,
@@ -176,44 +173,44 @@ export function LiveQuizControl({
     }
   };
 
-  const handleBeginQuizFromIntro = async () => {
-    await updateQuizState({
-      status: 'instructions',
-      current_round: 1,
-      instruction_step: 1,
-    });
-  };
-
-  const handleRulesUploadInline = async (
-    roundNum: 1 | 2 | 3 | 4,
+  const handleRuleImageUpload = async (
+    roundIndex: number,
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setUploadingRules(true);
+    setUploadingIntro(true);
     setActionError(null);
     try {
       const ext = file.name.split('.').pop() || 'png';
-      const path = `rules/round-${roundNum}-${Date.now()}.${ext}`;
+      const path = `rules/round-${roundIndex + 1}-${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from('quiz-images')
         .upload(path, file, { upsert: false });
       if (upErr) throw upErr;
       const { data } = supabase.storage.from('quiz-images').getPublicUrl(path);
 
-      const nextImages = Array.isArray(quizState.rules_images)
-        ? [...quizState.rules_images]
+      const currentRules = Array.isArray(quizState.rule_images)
+        ? [...quizState.rule_images]
         : ['', '', '', ''];
-      while (nextImages.length < 4) nextImages.push('');
-      nextImages[roundNum - 1] = data.publicUrl;
+      while (currentRules.length < 4) currentRules.push('');
+      currentRules[roundIndex] = data.publicUrl;
 
-      await updateQuizState({ rules_images: nextImages });
+      await updateQuizState({ rule_images: currentRules });
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to upload rules image');
+      setActionError(err instanceof Error ? err.message : 'Failed to upload rule image');
     } finally {
-      setUploadingRules(false);
+      setUploadingIntro(false);
       e.target.value = '';
     }
+  };
+
+  const handleBeginQuizFromIntro = async () => {
+    await updateQuizState({
+      status: 'instructions',
+      current_round: 1,
+      instruction_step: 1,
+    });
   };
 
   const handleNextInstruction = async () => {
@@ -240,8 +237,8 @@ export function LiveQuizControl({
       await updateQuizState({
         status: 'active',
         current_round: targetRound,
-        answering_house: null,
-        original_house: null,
+        answering_house: 'Bheesma',
+        original_house: 'Bheesma',
         active_question_id: null,
         question_revealed: false,
         answer_revealed: false,
@@ -286,13 +283,12 @@ export function LiveQuizControl({
     await supabase.from('questions').update({ status: 'selected' }).eq('id', q.id);
 
     const duration = activeRoundConfig?.direct_time_seconds ?? 90;
-    const isAudienceBlockQuestion = q.is_backup;
-
     await updateQuizState({
       active_question_id: q.id,
-      // Audience block auto-assigns Audience; normal question resets dropdown to unselected (null)
-      answering_house: isAudienceBlockQuestion ? 'Audience' : null,
-      original_house: null,
+      original_house:
+        quizState.answering_house && quizState.answering_house !== 'Audience'
+          ? quizState.answering_house
+          : quizState.original_house ?? 'Bheesma',
       question_type: 'Direct',
       question_revealed: false,
       answer_revealed: false,
@@ -308,10 +304,6 @@ export function LiveQuizControl({
 
   const handleRevealQuestion = async () => {
     if (!activeQuestion) return;
-    if (!activeQuestion.is_backup && !quizState.answering_house) {
-      setActionError('Select the Answering House to reveal the question.');
-      return;
-    }
     const duration = activeRoundConfig?.direct_time_seconds ?? 90;
     await updateQuizState({
       question_revealed: true,
@@ -320,30 +312,6 @@ export function LiveQuizControl({
       timer_started_at: serverNowIso(),
       timer_remaining_when_paused: duration,
     });
-  };
-
-  const handleCancelUnansweredQuestion = async () => {
-    if (!activeQuestion || activeQuestion.status === 'completed') return;
-    await supabase
-      .from('questions')
-      .update({ status: 'available' })
-      .eq('id', activeQuestion.id);
-    const duration = activeRoundConfig?.direct_time_seconds ?? 90;
-    await updateQuizState({
-      active_question_id: null,
-      answering_house: null,
-      original_house: null,
-      question_type: 'Direct',
-      question_revealed: false,
-      answer_revealed: false,
-      hint_used: false,
-      passed_houses: [],
-      timer_duration: duration,
-      timer_status: 'idle',
-      timer_started_at: null,
-      timer_remaining_when_paused: null,
-    });
-    await onRefresh();
   };
 
   // --- Timer Controls ---
@@ -385,13 +353,10 @@ export function LiveQuizControl({
   };
 
   // --- Answer Judgement ---
-  const nextFeedbackNonce = () => (quizState.feedback_nonce ?? 0) + 1;
-
   const handleCorrect = async () => {
     if (!activeQuestion || !quizState.answering_house) return;
     setBusy(true);
     setActionError(null);
-    const nonce = nextFeedbackNonce();
     try {
       // Audience responses never award marks to any house
       if (quizState.answering_house === 'Audience') {
@@ -405,8 +370,6 @@ export function LiveQuizControl({
             timer_status: 'completed',
             timer_remaining_when_paused: 0,
             answer_revealed: true,
-            feedback_type: 'correct',
-            feedback_nonce: nonce,
           })
           .eq('id', 1);
         setWrongState(false);
@@ -430,11 +393,7 @@ export function LiveQuizControl({
       if (error) throw error;
       await supabase
         .from('quiz_state')
-        .update({
-          answer_revealed: true,
-          feedback_type: 'correct',
-          feedback_nonce: nonce,
-        })
+        .update({ answer_revealed: true })
         .eq('id', 1);
       setWrongState(false);
       await onRefresh();
@@ -447,7 +406,6 @@ export function LiveQuizControl({
 
   const handleWrong = async () => {
     if (!activeQuestion) return;
-    const nonce = nextFeedbackNonce();
 
     // Audience or Round 2: ends the question immediately with 0 marks and reveals the answer
     if (quizState.answering_house === 'Audience' || quizState.current_round === 2) {
@@ -459,18 +417,16 @@ export function LiveQuizControl({
         timer_status: 'completed',
         timer_remaining_when_paused: 0,
         answer_revealed: true,
-        feedback_type: 'wrong',
-        feedback_nonce: nonce,
       });
       await onRefresh();
       return;
     }
 
     // Rounds 1 & 3: unified Wrong action automatically advances to next eligible house (or closes & reveals answer)
-    await handlePassQuestion(nonce);
+    await handlePassQuestion();
   };
 
-  const handlePassQuestion = async (feedbackNonceOverride?: number) => {
+  const handlePassQuestion = async () => {
     if (
       !activeQuestion ||
       (quizState.current_round !== 1 && quizState.current_round !== 3) ||
@@ -479,8 +435,6 @@ export function LiveQuizControl({
       return;
     }
 
-    const nonce = feedbackNonceOverride ?? nextFeedbackNonce();
-
     const nextHouse = getNextEligibleHouse(
       quizState.answering_house,
       quizState.original_house,
@@ -488,7 +442,7 @@ export function LiveQuizControl({
     );
 
     if (!nextHouse || quizState.answering_house === 'Audience') {
-      await handleCloseQuestion(nonce);
+      await handleCloseQuestion();
       return;
     }
 
@@ -512,8 +466,6 @@ export function LiveQuizControl({
         timer_status: 'running',
         timer_started_at: serverNowIso(),
         timer_remaining_when_paused: passedSeconds,
-        feedback_type: 'wrong',
-        feedback_nonce: nonce,
       });
     } else {
       await updateQuizState({
@@ -524,16 +476,13 @@ export function LiveQuizControl({
         timer_status: 'idle',
         timer_started_at: null,
         timer_remaining_when_paused: 0,
-        feedback_type: 'wrong',
-        feedback_nonce: nonce,
       });
     }
   };
 
-  const handleCloseQuestion = async (feedbackNonceOverride?: number) => {
+  const handleCloseQuestion = async () => {
     if (!activeQuestion) return;
     setWrongState(false);
-    const nonce = feedbackNonceOverride ?? nextFeedbackNonce();
     await supabase
       .from('questions')
       .update({ status: 'completed' })
@@ -542,8 +491,6 @@ export function LiveQuizControl({
       timer_status: 'completed',
       timer_remaining_when_paused: 0,
       answer_revealed: true,
-      feedback_type: 'wrong',
-      feedback_nonce: nonce,
     });
     await onRefresh();
   };
@@ -553,11 +500,15 @@ export function LiveQuizControl({
     const nextRoundCfg = roundConfigs.find(
       (c) => c.round_number === quizState.current_round
     );
+    const nextHouseIndex = quizState.original_house
+      ? (HOUSE_SEQUENCE.indexOf(quizState.original_house) + 1) % HOUSE_SEQUENCE.length
+      : 0;
+    const nextHouse = HOUSE_SEQUENCE[nextHouseIndex];
 
     await updateQuizState({
       active_question_id: null,
-      answering_house: null,
-      original_house: null,
+      answering_house: nextHouse,
+      original_house: nextHouse,
       question_type: 'Direct',
       question_revealed: false,
       answer_revealed: false,
@@ -966,35 +917,68 @@ export function LiveQuizControl({
   }
 
   // =========================================================================
-  // RENDER: INSTRUCTIONS SCREEN (Per Round Before Each Round Starts — Rules Image)
+  // RENDER: INSTRUCTIONS SCREEN (Rule Image Placeholder Per Round)
   // =========================================================================
   if (quizState.status === 'instructions') {
+    const roundIdx = quizState.current_round - 1;
+    const ruleImages = Array.isArray(quizState.rule_images) ? quizState.rule_images : [];
+    const ruleImageUrl = ruleImages[roundIdx] || '';
     const stepCfg = roundConfigs.find((c) => c.round_number === quizState.current_round);
-    const rulesImg = quizState.rules_images?.[quizState.current_round - 1] || null;
+
     return (
-      <div className="mx-auto max-w-5xl space-y-5 rounded-3xl border border-slate-800 bg-slate-900 p-6">
-        <div className="flex justify-end">
-          <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500">
+      <div className="mx-auto max-w-5xl space-y-6 rounded-3xl border border-slate-800 bg-slate-900 p-8">
+        {actionError && (
+          <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+            {actionError}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <span className="rounded-full bg-blue-500/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-blue-300">
+              Round {quizState.current_round} of 4
+            </span>
+            <h2 className="mt-2 text-2xl font-extrabold text-white">
+              {stepCfg?.name ?? `Round ${quizState.current_round}`} — Rules Image
+            </h2>
+          </div>
+
+          <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500">
             <Upload className="h-4 w-4" />
-            {uploadingRules
+            {uploadingIntro
               ? 'Uploading...'
-              : rulesImg
-                ? `Replace Round ${quizState.current_round} Rules Image`
-                : `Upload Round ${quizState.current_round} Rules Image`}
+              : ruleImageUrl
+                ? 'Replace Rule Image'
+                : 'Upload Rule Image'}
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => handleRulesUploadInline(quizState.current_round, e)}
-              disabled={uploadingRules}
+              onChange={(e) => handleRuleImageUpload(roundIdx, e)}
+              disabled={uploadingIntro}
               className="hidden"
             />
           </label>
         </div>
-        <RoundRulesCard
-          roundNumber={quizState.current_round}
-          config={stepCfg}
-          rulesImageUrl={rulesImg}
-        />
+
+        <div className="flex min-h-[380px] items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/70 p-4">
+          {ruleImageUrl ? (
+            <img
+              src={ruleImageUrl}
+              alt={`Round ${quizState.current_round} Rules`}
+              className="max-h-[440px] w-full rounded-xl object-contain"
+            />
+          ) : (
+            <div className="text-center">
+              <div className="text-xl font-bold text-slate-300">
+                Round {quizState.current_round} Rules Image Placeholder
+              </div>
+              <p className="mt-1 text-sm text-slate-500">
+                Upload the rules image for Round {quizState.current_round} above, or click Start Round {quizState.current_round} to continue.
+              </p>
+            </div>
+          )}
+        </div>
+
         <div className="flex justify-between border-t border-slate-800 pt-4">
           <button
             onClick={handleResetCompetition}
@@ -1079,30 +1063,67 @@ export function LiveQuizControl({
         </div>
       )}
 
-      {/* Two-Row Six-House Scorecards (Full House Colors) + Independent Audience Block */}
-      <HouseScoreboardSection
-        houses={houses}
-        selectedHouse={quizState.original_house}
-        answeringHouse={quizState.answering_house}
-        hasActiveQuestion={hasActiveQuestion}
-        compact
-        onAdjustScore={(name) => {
-          setAdjustHouse(name);
-          setAdjustDelta('0');
-        }}
-        onSelectHouseCard={(name) => {
-          if (!quizState.question_revealed && !activeQuestion?.is_backup) {
-            void updateQuizState({ original_house: name });
+      {/* Scoreboard Strip + Dedicated Audience Block */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+        {houses.map((h) => {
+          const isAnswering = quizState.answering_house === h.name;
+          return (
+            <button
+              key={h.name}
+              onClick={() => {
+                setAdjustHouse(h.name);
+                setAdjustDelta('0');
+              }}
+              className={`rounded-2xl border p-3.5 text-left transition-all ${
+                isAnswering
+                  ? 'border-blue-400 bg-gradient-to-br from-blue-600/25 to-indigo-600/15 shadow-lg ring-2 ring-blue-400'
+                  : 'border-slate-800 bg-slate-900/90 hover:border-slate-700'
+              }`}
+              title="Click to adjust score manually"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-200">
+                  {h.name}
+                </span>
+                <span
+                  className="h-3 w-3 rounded-full"
+                  style={{ backgroundColor: HOUSE_COLORS[h.name] ?? h.color_hex }}
+                />
+              </div>
+              <div className="mt-1 text-3xl font-black text-white">{h.score}</div>
+            </button>
+          );
+        })}
+
+        {/* Dedicated Audience Block */}
+        <button
+          type="button"
+          onClick={() =>
+            updateQuizState({
+              answering_house: isAudienceMode
+                ? quizState.original_house ?? 'Bheesma'
+                : 'Audience',
+            })
           }
-        }}
-        onToggleAudience={() => {
-          if (!quizState.question_revealed && !activeQuestion?.is_backup) {
-            void updateQuizState({
-              answering_house: isAudienceMode ? null : 'Audience',
-            });
-          }
-        }}
-      />
+          disabled={busy}
+          className={`rounded-2xl border p-3.5 text-left transition-all duration-500 ${
+            isAudienceMode
+              ? 'border-cyan-400 bg-gradient-to-br from-cyan-500/30 to-teal-600/20 shadow-lg ring-2 ring-cyan-400 [transform:rotateY(360deg)]'
+              : 'border-slate-700/80 bg-slate-900/80 hover:border-cyan-500/50'
+          }`}
+          title="Click to switch between Audience and House"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wide text-cyan-300">
+              Audience
+            </span>
+            <Users className="h-4 w-4 text-cyan-400" />
+          </div>
+          <div className="mt-1.5 text-sm font-extrabold text-white">
+            {isAudienceMode ? 'ACTIVE' : 'No Marks'}
+          </div>
+        </button>
+      </div>
 
       {/* Round Navigation Bar (Sequential Round-Wise Progression) */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3">
@@ -1177,54 +1198,22 @@ export function LiveQuizControl({
                 Round {quizState.current_round}: {activeRoundConfig?.name}
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-3">
-                {/* Selecting House (tracked independently from Answering House) */}
-                {!activeQuestion?.is_backup && (
-                  <label className="text-xs text-slate-400">
-                    Selected By:
-                    <select
-                      value={quizState.original_house ?? ''}
-                      disabled={busy || quizState.question_revealed}
-                      onChange={(e) => {
-                        const val = (e.target.value || null) as HouseName | null;
-                        void updateQuizState({ original_house: val });
-                      }}
-                      className="ml-2 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      <option value="">-- Select House --</option>
-                      {HOUSE_SEQUENCE.map((h) => (
-                        <option key={h} value={h}>
-                          {h}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-
                 <label className="text-xs text-slate-400">
                   Answering House:
                   <select
-                    value={quizState.answering_house ?? ''}
-                    disabled={
-                      busy ||
-                      quizState.question_revealed ||
-                      Boolean(activeQuestion?.is_backup)
-                    }
+                    value={quizState.answering_house ?? 'Bheesma'}
                     onChange={(e) => {
-                      const val = (e.target.value || null) as AnsweringTarget | null;
+                      const val = e.target.value as AnsweringTarget;
                       void updateQuizState({
                         answering_house: val,
                         original_house:
-                          !quizState.original_house &&
-                          val &&
-                          val !== 'Audience' &&
-                          quizState.question_type === 'Direct'
+                          val !== 'Audience' && quizState.question_type === 'Direct'
                             ? val
                             : quizState.original_house,
                       });
                     }}
-                    className="ml-2 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                    className="ml-2 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-sm font-bold text-white"
                   >
-                    <option value="">-- Select Answering House --</option>
                     {HOUSE_SEQUENCE.map((h) => (
                       <option key={h} value={h}>
                         {h}
@@ -1347,22 +1336,12 @@ export function LiveQuizControl({
               Select a question number from the Question Palette on the right.
             </div>
           ) : (
-            <div className="relative space-y-4 overflow-hidden rounded-2xl">
-              <ResultSweepOverlay
-                feedbackType={quizState.feedback_type}
-                feedbackNonce={quizState.feedback_nonce}
-              />
-
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="rounded-lg bg-slate-800 px-3 py-1 text-sm font-bold text-white">
                     Question #{activeQuestion.question_number}
                   </span>
-                  {activeQuestion.is_backup && (
-                    <span className="rounded-lg bg-cyan-500/20 px-3 py-1 text-xs font-bold text-cyan-300">
-                      Audience Block Question
-                    </span>
-                  )}
                   {quizState.question_revealed && (
                     <span className="rounded-lg bg-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-300">
                       {activeQuestion.subject}
@@ -1375,30 +1354,15 @@ export function LiveQuizControl({
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  {activeQuestion.status !== 'completed' && (
-                    <button
-                      type="button"
-                      onClick={handleCancelUnansweredQuestion}
-                      disabled={busy}
-                      className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700"
-                    >
-                      Reset Selection
-                    </button>
-                  )}
-
-                  {!quizState.question_revealed && (
-                    <button
-                      onClick={handleRevealQuestion}
-                      disabled={
-                        busy || (!activeQuestion.is_backup && !quizState.answering_house)
-                      }
-                      className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <Eye className="h-4 w-4" /> Reveal Question &amp; Start Timer
-                    </button>
-                  )}
-                </div>
+                {!quizState.question_revealed && (
+                  <button
+                    onClick={handleRevealQuestion}
+                    disabled={busy}
+                    className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-500"
+                  >
+                    <Eye className="h-4 w-4" /> Reveal Question &amp; Start Timer
+                  </button>
+                )}
               </div>
 
               {quizState.question_revealed ? (
@@ -1453,23 +1417,9 @@ export function LiveQuizControl({
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl border border-slate-800 bg-slate-950/50 py-12 text-center text-sm text-slate-300">
-                  {activeQuestion.is_backup ? (
-                    <>
-                      Audience question #{activeQuestion.question_number} ready (Audience Turn).
-                      Click <strong className="text-white">Reveal Question</strong> to start.
-                    </>
-                  ) : !quizState.answering_house ? (
-                    <span className="text-base font-bold text-amber-300">
-                      Select the Answering House to reveal the question.
-                    </span>
-                  ) : (
-                    <>
-                      Question #{activeQuestion.question_number} ready for{' '}
-                      <strong className="text-white">{quizState.answering_house}</strong>. Click{' '}
-                      <strong className="text-white">Reveal Question</strong> when ready.
-                    </>
-                  )}
+                <div className="rounded-xl border border-slate-800 bg-slate-950/50 py-12 text-center text-sm text-slate-400">
+                  Question #{activeQuestion.question_number} selected. Click{' '}
+                  <strong className="text-white">Reveal Question</strong> when ready.
                 </div>
               )}
 
