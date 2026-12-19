@@ -120,9 +120,9 @@ export function AdminDashboard() {
               <LogOut className="h-4 w-4" />
             </button>
 
-            <div className="flex h-11 max-w-[110px] items-center justify-center rounded-xl border border-slate-700/80 bg-white px-1.5 py-1">
+            <div className="flex h-12 max-w-[110px] items-center justify-center">
               <img
-                src={quizState?.school_logo_url || '/school-logo.jpg'}
+                src={quizState?.school_logo_url || '/school-logo.png'}
                 alt="SPR School of Excellence, Kamareddy"
                 className="max-h-full max-w-full object-contain"
               />

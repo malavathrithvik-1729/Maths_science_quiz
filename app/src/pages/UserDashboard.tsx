@@ -426,9 +426,9 @@ export function UserDashboard() {
 
   return (
     <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950/35 to-slate-950 p-2.5 text-white">
-      {/* 1. COMPACT TOP METADATA, AUDIENCE BLOCK, TIMER & SCHOOL LOGO */}
-      <header className="mb-2 flex shrink-0 items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-1.5">
-        <div className="flex flex-wrap items-center gap-3">
+      {/* 1. COMPACT TOP METADATA, CENTER SCHOOL LOGO, AUDIENCE BLOCK & TIMER */}
+      <header className="relative mb-2 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-1.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Round Name */}
           <div className="flex items-baseline gap-1.5">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -511,8 +511,13 @@ export function UserDashboard() {
           )}
         </div>
 
-        {/* Dedicated Audience Block + Synchronized Timer + Theme + Logo */}
-        <div className="flex items-center gap-2.5">
+        {/* Center School Logo */}
+        <div className="flex justify-center">
+          <SchoolLogoBadge url={quizState.school_logo_url} size="md" />
+        </div>
+
+        {/* Dedicated Audience Block + Synchronized Timer + Theme + Dot */}
+        <div className="flex items-center justify-end gap-2.5">
           <div
             className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold uppercase tracking-wider transition-all duration-500 ${
               isAudienceMode
@@ -552,7 +557,6 @@ export function UserDashboard() {
               <Volume2 className="h-3.5 w-3.5" /> Enable Audio
             </button>
           )}
-          <SchoolLogoBadge url={quizState.school_logo_url} size="md" />
         </div>
       </header>
 
@@ -739,11 +743,11 @@ function SchoolLogoBadge({
   url?: string | null;
   size?: 'md' | 'lg';
 }) {
-  const src = url || '/school-logo.jpg';
+  const src = url || '/school-logo.png';
   return (
     <div
-      className={`flex items-center justify-center rounded-2xl border border-slate-700/80 bg-white p-1.5 shadow-md ${
-        size === 'lg' ? 'h-24 max-w-[170px]' : 'h-20 max-w-[140px]'
+      className={`flex items-center justify-center rounded-2xl bg-white/95 p-1 shadow-md ${
+        size === 'lg' ? 'h-24 max-w-[170px]' : 'h-16 max-w-[110px]'
       }`}
     >
       <img

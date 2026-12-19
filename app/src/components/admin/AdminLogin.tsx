@@ -21,11 +21,11 @@ export function AdminLogin({ onSignIn, authError }: AdminLoginProps) {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-slate-950 px-4 text-slate-100">
-      <div className="absolute right-6 top-6 flex h-16 max-w-[140px] items-center justify-center rounded-2xl border border-slate-700/80 bg-white p-1.5 shadow-lg">
+      <div className="absolute left-1/2 top-6 flex h-20 -translate-x-1/2 items-center justify-center">
         <img
-          src="/school-logo.jpg"
+          src="/school-logo.png"
           alt="SPR School of Excellence, Kamareddy"
-          className="max-h-full max-w-full object-contain"
+          className="max-h-full max-w-full object-contain drop-shadow-md"
         />
       </div>
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-8 shadow-2xl">
