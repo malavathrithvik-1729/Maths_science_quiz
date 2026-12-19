@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Award, Clock, Lock, Trophy, Users, Volume2, Wifi, WifiOff } from 'lucide-react';
 import { RoundRulesCard } from '../components/RoundRulesContent';
+import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { useQuizSync } from '../hooks/useQuizSync';
 import { useSynchronizedTimer } from '../hooks/useSynchronizedTimer';
 import { useTimerBgm } from '../hooks/useTimerBgm';
@@ -79,7 +80,8 @@ export function UserDashboard() {
 
     return (
       <div className="relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-slate-950 px-8 text-white">
-        <div className="absolute right-6 top-6">
+        <div className="absolute right-6 top-6 flex items-center gap-3">
+          <ThemeSwitcher compact />
           <SchoolLogoBadge url={quizState.school_logo_url} />
         </div>
         <div
@@ -131,6 +133,7 @@ export function UserDashboard() {
             Inter-House Academic Competition
           </span>
           <div className="flex items-center gap-3">
+            <ThemeSwitcher />
             <ConnectionBadge status={connectionStatus} />
             <SchoolLogoBadge url={quizState.school_logo_url} />
           </div>
@@ -180,6 +183,7 @@ export function UserDashboard() {
             Welcome • Page {page} of 4
           </span>
           <div className="flex items-center gap-3">
+            <ThemeSwitcher />
             <ConnectionBadge status={connectionStatus} />
             <SchoolLogoBadge url={quizState.school_logo_url} />
           </div>
@@ -225,6 +229,7 @@ export function UserDashboard() {
             Round {quizState.current_round} Rules &amp; Instructions
           </span>
           <div className="flex items-center gap-3">
+            <ThemeSwitcher />
             <ConnectionBadge status={connectionStatus} />
             <SchoolLogoBadge url={quizState.school_logo_url} />
           </div>
@@ -253,6 +258,7 @@ export function UserDashboard() {
             Final Results
           </span>
           <div className="flex items-center gap-3">
+            <ThemeSwitcher />
             <ConnectionBadge status={connectionStatus} />
             <SchoolLogoBadge url={quizState.school_logo_url} />
           </div>
@@ -503,6 +509,7 @@ export function UserDashboard() {
                 : formatTimer(remainingSeconds)}
             </div>
           </div>
+          <ThemeSwitcher compact />
           <ConnectionBadge status={connectionStatus} />
           {audioBlocked && (
             <button

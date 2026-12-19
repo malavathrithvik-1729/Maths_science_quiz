@@ -1,1 +1,182 @@
 @import "tailwindcss";
+
+/* 1. Midnight Indigo (default) uses base Tailwind classes */
+
+/* 2. Daylight Bright — High-visibility light theme for bright rooms / outdoor sunlight */
+[data-quiz-theme="daylight"] body,
+[data-quiz-theme="daylight"] .bg-slate-950,
+[data-quiz-theme="daylight"] .bg-gradient-to-br {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+[data-quiz-theme="daylight"] .bg-slate-900,
+[data-quiz-theme="daylight"] .bg-slate-900\/90,
+[data-quiz-theme="daylight"] .bg-slate-900\/80,
+[data-quiz-theme="daylight"] .bg-slate-900\/70,
+[data-quiz-theme="daylight"] .bg-slate-950\/70,
+[data-quiz-theme="daylight"] .bg-slate-950\/60,
+[data-quiz-theme="daylight"] .bg-slate-950\/50,
+[data-quiz-theme="daylight"] .bg-slate-950\/40 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+[data-quiz-theme="daylight"] .bg-slate-800,
+[data-quiz-theme="daylight"] .bg-slate-800\/90,
+[data-quiz-theme="daylight"] .bg-slate-800\/80,
+[data-quiz-theme="daylight"] .bg-slate-800\/70,
+[data-quiz-theme="daylight"] .bg-slate-800\/60 {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+[data-quiz-theme="daylight"] .border-slate-800,
+[data-quiz-theme="daylight"] .border-slate-700,
+[data-quiz-theme="daylight"] .border-slate-700\/80,
+[data-quiz-theme="daylight"] .border-slate-600 {
+  border-color: #cbd5e1 !important;
+}
+
+[data-quiz-theme="daylight"] .text-white,
+[data-quiz-theme="daylight"] .text-slate-100,
+[data-quiz-theme="daylight"] .text-slate-200,
+[data-quiz-theme="daylight"] .text-slate-300 {
+  color: #0f172a !important;
+}
+
+[data-quiz-theme="daylight"] .text-slate-400,
+[data-quiz-theme="daylight"] .text-slate-500 {
+  color: #475569 !important;
+}
+
+[data-quiz-theme="daylight"] .text-blue-300,
+[data-quiz-theme="daylight"] .text-blue-400 {
+  color: #1d4ed8 !important;
+}
+
+[data-quiz-theme="daylight"] .text-teal-300,
+[data-quiz-theme="daylight"] .text-teal-400,
+[data-quiz-theme="daylight"] .text-emerald-300,
+[data-quiz-theme="daylight"] .text-emerald-400 {
+  color: #047857 !important;
+}
+
+[data-quiz-theme="daylight"] .text-cyan-300,
+[data-quiz-theme="daylight"] .text-cyan-400 {
+  color: #0e7490 !important;
+}
+
+[data-quiz-theme="daylight"] .bg-blue-600,
+[data-quiz-theme="daylight"] .bg-emerald-600,
+[data-quiz-theme="daylight"] .bg-red-600,
+[data-quiz-theme="daylight"] .bg-purple-600,
+[data-quiz-theme="daylight"] .bg-indigo-600 {
+  color: #ffffff !important;
+}
+
+/* 3. High-Contrast Black — Pure black & crisp borders for projectors */
+[data-quiz-theme="contrast"] body,
+[data-quiz-theme="contrast"] .bg-slate-950,
+[data-quiz-theme="contrast"] .bg-gradient-to-br {
+  background: #000000 !important;
+}
+
+[data-quiz-theme="contrast"] .bg-slate-900,
+[data-quiz-theme="contrast"] .bg-slate-900\/90,
+[data-quiz-theme="contrast"] .bg-slate-900\/80,
+[data-quiz-theme="contrast"] .bg-slate-900\/70 {
+  background-color: #0a0a0a !important;
+}
+
+[data-quiz-theme="contrast"] .border-slate-800,
+[data-quiz-theme="contrast"] .border-slate-700 {
+  border-color: #52525b !important;
+}
+
+/* 4. Royal Emerald — Deep forest-teal competition palette */
+[data-quiz-theme="emerald"] body,
+[data-quiz-theme="emerald"] .bg-slate-950,
+[data-quiz-theme="emerald"] .bg-gradient-to-br {
+  background: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #022c22 100%) !important;
+}
+
+[data-quiz-theme="emerald"] .bg-slate-900,
+[data-quiz-theme="emerald"] .bg-slate-900\/90,
+[data-quiz-theme="emerald"] .bg-slate-900\/80,
+[data-quiz-theme="emerald"] .bg-slate-900\/70 {
+  background-color: rgba(6, 78, 59, 0.55) !important;
+}
+
+[data-quiz-theme="emerald"] .border-slate-800,
+[data-quiz-theme="emerald"] .border-slate-700 {
+  border-color: rgba(52, 211, 153, 0.25) !important;
+}
+
+/* 5. Warm Ivory — Low-glare warm light theme for bright environments */
+[data-quiz-theme="cream"] body,
+[data-quiz-theme="cream"] .bg-slate-950,
+[data-quiz-theme="cream"] .bg-gradient-to-br {
+  background: #fefce8 !important;
+  color: #1c1917 !important;
+}
+
+[data-quiz-theme="cream"] .bg-slate-900,
+[data-quiz-theme="cream"] .bg-slate-900\/90,
+[data-quiz-theme="cream"] .bg-slate-900\/80,
+[data-quiz-theme="cream"] .bg-slate-900\/70,
+[data-quiz-theme="cream"] .bg-slate-950\/70,
+[data-quiz-theme="cream"] .bg-slate-950\/60,
+[data-quiz-theme="cream"] .bg-slate-950\/50,
+[data-quiz-theme="cream"] .bg-slate-950\/40 {
+  background-color: #fffbeb !important;
+  color: #1c1917 !important;
+}
+
+[data-quiz-theme="cream"] .bg-slate-800,
+[data-quiz-theme="cream"] .bg-slate-800\/90,
+[data-quiz-theme="cream"] .bg-slate-800\/80,
+[data-quiz-theme="cream"] .bg-slate-800\/70,
+[data-quiz-theme="cream"] .bg-slate-800\/60 {
+  background-color: #fef3c7 !important;
+  color: #1c1917 !important;
+}
+
+[data-quiz-theme="cream"] .border-slate-800,
+[data-quiz-theme="cream"] .border-slate-700,
+[data-quiz-theme="cream"] .border-slate-700\/80,
+[data-quiz-theme="cream"] .border-slate-600 {
+  border-color: #d6d3d1 !important;
+}
+
+[data-quiz-theme="cream"] .text-white,
+[data-quiz-theme="cream"] .text-slate-100,
+[data-quiz-theme="cream"] .text-slate-200,
+[data-quiz-theme="cream"] .text-slate-300 {
+  color: #1c1917 !important;
+}
+
+[data-quiz-theme="cream"] .text-slate-400,
+[data-quiz-theme="cream"] .text-slate-500 {
+  color: #57534e !important;
+}
+
+[data-quiz-theme="cream"] .text-blue-300,
+[data-quiz-theme="cream"] .text-blue-400 {
+  color: #1d4ed8 !important;
+}
+
+[data-quiz-theme="cream"] .text-teal-300,
+[data-quiz-theme="cream"] .text-teal-400,
+[data-quiz-theme="cream"] .text-emerald-300,
+[data-quiz-theme="cream"] .text-emerald-400 {
+  color: #047857 !important;
+}
+
+[data-quiz-theme="cream"] .bg-blue-600,
+[data-quiz-theme="cream"] .bg-emerald-600,
+[data-quiz-theme="cream"] .bg-red-600,
+[data-quiz-theme="cream"] .bg-purple-600,
+[data-quiz-theme="cream"] .bg-indigo-600 {
+  color: #ffffff !important;
+}

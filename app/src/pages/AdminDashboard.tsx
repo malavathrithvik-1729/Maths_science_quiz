@@ -7,6 +7,7 @@ import { AdminLogin } from '../components/admin/AdminLogin';
 import { QuestionManager } from '../components/admin/QuestionManager';
 import { LiveQuizControl } from '../components/admin/LiveQuizControl';
 import { BulkUploadPanel } from '../components/admin/BulkUploadPanel';
+import { ThemeSwitcher } from '../components/ThemeSwitcher';
 
 export function AdminDashboard() {
   const { isAdmin, loading: authLoading, authError, signIn, signOut, user } =
@@ -108,6 +109,8 @@ export function AdminDashboard() {
             >
               <ExternalLink className="h-4 w-4" /> Open Public Display
             </Link>
+
+            <ThemeSwitcher />
 
             <button
               onClick={signOut}
