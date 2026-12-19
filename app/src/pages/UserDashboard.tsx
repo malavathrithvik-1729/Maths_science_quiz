@@ -66,7 +66,7 @@ export function UserDashboard() {
     if (nextSweep) {
       setSweepType(nextSweep);
       setSweepKey((k) => k + 1);
-      const t = window.setTimeout(() => setSweepType(null), 1150);
+      const t = window.setTimeout(() => setSweepType(null), 1650);
       return () => window.clearTimeout(t);
     }
   }, [
@@ -407,34 +407,35 @@ export function UserDashboard() {
     return (
       <div
         key={h.name}
-        className="flex flex-1 flex-col justify-between rounded-2xl border px-4 py-3 transition-all duration-300"
+        className={`flex flex-1 flex-col justify-between rounded-xl border px-2.5 py-2 transition-all duration-300 ${
+          isAnswering ? 'bg-slate-900/95' : 'border-slate-800 bg-slate-900/90'
+        }`}
         style={
           isAnswering
             ? {
                 borderColor: houseColor,
-                backgroundColor: `${houseColor}33`,
-                boxShadow: `0 0 24px ${houseColor}55, inset 0 0 0 2px ${houseColor}`,
+                backgroundColor: `${houseColor}26`,
+                boxShadow: `0 0 18px ${houseColor}44, inset 0 0 0 2px ${houseColor}`,
               }
-            : {
-                borderColor: 'rgba(51, 65, 85, 0.75)',
-                backgroundColor: 'rgba(15, 23, 42, 0.85)',
-              }
+            : undefined
         }
       >
-        <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-black uppercase tracking-wider text-white">
+        <div className="flex items-center justify-between gap-1.5">
+          <span className="truncate text-xs font-black uppercase tracking-wide text-white">
             {h.name}
           </span>
           <span
-            className="h-3.5 w-3.5 shrink-0 rounded-full shadow"
+            className="h-2.5 w-2.5 shrink-0 rounded-full shadow"
             style={{ backgroundColor: houseColor }}
           />
         </div>
-        <div className="text-4xl font-black leading-none text-white">{h.score}</div>
+        <div className="text-2xl font-black leading-none text-white xl:text-3xl">
+          {h.score}
+        </div>
         {isAnswering && (
           <div
-            className="mt-1 inline-block w-fit rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950"
-            style={{ backgroundColor: houseColor }}
+            className="quiz-keep-white mt-0.5 inline-block w-fit rounded-full bg-slate-950 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white"
+            style={{ backgroundColor: houseColor, textShadow: '0 1px 2px rgba(0,0,0,0.45)' }}
           >
             Answering
           </div>
@@ -576,19 +577,27 @@ export function UserDashboard() {
       </header>
 
       {/* 2. 3-COLUMN STAGE: 3 HOUSES LEFT | QUESTION STAGE CENTER | 3 HOUSES RIGHT */}
-      <div className="flex min-h-0 flex-1 items-stretch gap-2.5">
-        <aside className="flex w-44 shrink-0 flex-col gap-2.5 xl:w-52">
+      <div className="flex min-h-0 flex-1 items-stretch gap-2">
+        <aside className="flex w-32 shrink-0 flex-col gap-2 xl:w-36">
           {leftHouses.map(renderSideHouseCard)}
         </aside>
 
         <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5">
-          {sweepType && (
+          {sweepType === 'green' && (
             <div
               key={sweepKey}
-              className={`pointer-events-none absolute inset-0 z-30 ${
-                sweepType === 'green' ? 'quiz-sweep-green' : 'quiz-sweep-red'
-              }`}
-            />
+              className="quiz-bow-correct quiz-keep-white pointer-events-none absolute bottom-5 left-1/2 z-30 flex items-center justify-center rounded-t-[100%] rounded-b-xl border-2 border-emerald-300 bg-emerald-600 px-8 py-2.5 text-sm font-black uppercase tracking-widest text-white shadow-2xl"
+            >
+              ✓ Correct Answer
+            </div>
+          )}
+          {sweepType === 'red' && (
+            <div
+              key={sweepKey}
+              className="quiz-bow-wrong quiz-keep-white pointer-events-none absolute top-5 left-1/2 z-30 flex items-center justify-center rounded-b-[100%] rounded-t-xl border-2 border-red-300 bg-red-600 px-8 py-2.5 text-sm font-black uppercase tracking-widest text-white shadow-2xl"
+            >
+              ✕ Wrong Answer
+            </div>
           )}
         {!activeQuestion ? (
           <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden p-1">
@@ -740,7 +749,7 @@ export function UserDashboard() {
         )}
         </main>
 
-        <aside className="flex w-44 shrink-0 flex-col gap-2.5 xl:w-52">
+        <aside className="flex w-32 shrink-0 flex-col gap-2 xl:w-36">
           {rightHouses.map(renderSideHouseCard)}
         </aside>
       </div>
