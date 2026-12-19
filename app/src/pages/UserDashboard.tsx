@@ -34,6 +34,7 @@ export function UserDashboard() {
   const prevScoreSumRef = useRef<number | null>(null);
   const prevHouseRef = useRef<string | null>(null);
   const prevQStatusRef = useRef<string | null>(null);
+  const redDelayRef = useRef<number | null>(null);
 
   const totalScoreSum = houses.reduce((sum, h) => sum + h.score, 0);
 
@@ -44,31 +45,43 @@ export function UserDashboard() {
     const currHouse = quizState?.answering_house ?? null;
     const currQStatus = activeQuestion?.status ?? null;
 
-    let nextSweep: 'green' | 'red' | null = null;
+    const triggerSweep = (type: 'green' | 'red') => {
+      if (redDelayRef.current) {
+        window.clearTimeout(redDelayRef.current);
+        redDelayRef.current = null;
+      }
+      setSweepType(type);
+      setSweepKey((k) => k + 1);
+      window.setTimeout(() => setSweepType(null), 1650);
+    };
 
     if (prevSum !== null && totalScoreSum > prevSum) {
-      nextSweep = 'green';
+      triggerSweep('green');
     } else if (
       quizState?.status === 'active' &&
       activeQuestion &&
-      ((quizState.question_type === 'Passed' &&
-        prevHouse !== null &&
-        currHouse !== prevHouse) ||
-        (prevQStatus !== 'completed' && currQStatus === 'completed'))
+      quizState.question_type === 'Passed' &&
+      prevHouse !== null &&
+      currHouse !== prevHouse
     ) {
-      nextSweep = 'red';
+      triggerSweep('red');
+    } else if (
+      quizState?.status === 'active' &&
+      activeQuestion &&
+      prevQStatus !== 'completed' &&
+      currQStatus === 'completed'
+    ) {
+      // Wait briefly so if houses.score update arrives right after questions.status='completed',
+      // we show Green instead of a false Red flash.
+      if (redDelayRef.current) window.clearTimeout(redDelayRef.current);
+      redDelayRef.current = window.setTimeout(() => {
+        triggerSweep('red');
+      }, 350);
     }
 
     prevScoreSumRef.current = totalScoreSum;
     prevHouseRef.current = currHouse;
     prevQStatusRef.current = currQStatus;
-
-    if (nextSweep) {
-      setSweepType(nextSweep);
-      setSweepKey((k) => k + 1);
-      const t = window.setTimeout(() => setSweepType(null), 1650);
-      return () => window.clearTimeout(t);
-    }
   }, [
     totalScoreSum,
     quizState?.status,
@@ -421,20 +434,20 @@ export function UserDashboard() {
         }
       >
         <div className="flex items-center justify-between gap-1.5">
-          <span className="truncate text-xs font-black uppercase tracking-wide text-white">
+          <span className="text-sm font-black uppercase tracking-wide text-white xl:text-base">
             {h.name}
           </span>
           <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full shadow"
+            className="h-3 w-3 shrink-0 rounded-full shadow"
             style={{ backgroundColor: houseColor }}
           />
         </div>
-        <div className="text-2xl font-black leading-none text-white xl:text-3xl">
+        <div className="text-3xl font-black leading-none text-white xl:text-4xl">
           {h.score}
         </div>
         {isAnswering && (
           <div
-            className="quiz-keep-white mt-0.5 inline-block w-fit rounded-full bg-slate-950 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white"
+            className="quiz-keep-white mt-0.5 inline-block w-fit rounded-full bg-slate-950 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white"
             style={{ backgroundColor: houseColor, textShadow: '0 1px 2px rgba(0,0,0,0.45)' }}
           >
             Answering
@@ -577,16 +590,24 @@ export function UserDashboard() {
       </header>
 
       {/* 2. 3-COLUMN STAGE: 3 HOUSES LEFT | QUESTION STAGE CENTER | 3 HOUSES RIGHT */}
-      <div className="flex min-h-0 flex-1 items-stretch gap-2">
-        <aside className="flex w-32 shrink-0 flex-col gap-2 xl:w-36">
+      <div className="flex min-h-0 flex-1 items-stretch gap-2.5">
+        <aside className="flex w-36 shrink-0 flex-col gap-2.5 xl:w-44">
           {leftHouses.map(renderSideHouseCard)}
         </aside>
 
-        <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5">
+        <main
+          className={`relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border p-1.5 transition-all duration-500 ${
+            sweepType === 'green'
+              ? 'border-emerald-400 bg-emerald-500/15 ring-4 ring-emerald-400/50'
+              : sweepType === 'red'
+                ? 'border-red-400 bg-red-500/10 ring-4 ring-red-400/40'
+                : 'border-slate-800 bg-slate-900/70'
+          }`}
+        >
           {sweepType === 'green' && (
             <div
               key={sweepKey}
-              className="quiz-bow-wrong quiz-keep-white pointer-events-none absolute top-5 left-1/2 z-30 flex items-center justify-center rounded-b-[100%] rounded-t-xl border-2 border-emerald-300 bg-emerald-600 px-8 py-2.5 text-sm font-black uppercase tracking-widest text-white shadow-2xl"
+              className="quiz-bow-wrong quiz-keep-white pointer-events-none absolute top-6 left-1/2 z-30 flex items-center justify-center whitespace-nowrap rounded-b-[100%] rounded-t-2xl border-2 border-emerald-300 bg-emerald-600 px-12 py-3.5 text-2xl font-black uppercase tracking-widest text-white shadow-2xl xl:text-3xl"
             >
               ✓ Correct Answer
             </div>
@@ -594,7 +615,7 @@ export function UserDashboard() {
           {sweepType === 'red' && (
             <div
               key={sweepKey}
-              className="quiz-bow-correct quiz-keep-white pointer-events-none absolute bottom-5 left-1/2 z-30 flex items-center justify-center rounded-t-[100%] rounded-b-xl border-2 border-red-300 bg-red-600 px-8 py-2.5 text-sm font-black uppercase tracking-widest text-white shadow-2xl"
+              className="quiz-bow-correct quiz-keep-white pointer-events-none absolute bottom-6 left-1/2 z-30 flex items-center justify-center whitespace-nowrap rounded-t-[100%] rounded-b-2xl border-2 border-red-300 bg-red-600 px-12 py-3.5 text-2xl font-black uppercase tracking-widest text-white shadow-2xl xl:text-3xl"
             >
               ✕ Wrong Answer
             </div>
@@ -736,7 +757,7 @@ export function UserDashboard() {
         )}
         </main>
 
-        <aside className="flex w-32 shrink-0 flex-col gap-2 xl:w-36">
+        <aside className="flex w-36 shrink-0 flex-col gap-2.5 xl:w-44">
           {rightHouses.map(renderSideHouseCard)}
         </aside>
       </div>
