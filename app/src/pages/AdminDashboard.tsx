@@ -141,6 +141,7 @@ export function AdminDashboard() {
             questions={questions}
             roundConfigs={roundConfigs}
             schoolLogoUrl={quizState.school_logo_url}
+            rulesImages={quizState.rules_images}
             onRefresh={refetch}
           />
         ) : (

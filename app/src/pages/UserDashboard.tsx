@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Award, Clock, Lock, Trophy, Users, Volume2, Wifi, WifiOff } from 'lucide-react';
 import { RoundRulesCard } from '../components/RoundRulesContent';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
+import { HouseScoreboardSection } from '../components/HouseScoreboardSection';
+import { ResultSweepOverlay } from '../components/ResultSweepOverlay';
 import { useQuizSync } from '../hooks/useQuizSync';
 import { useSynchronizedTimer } from '../hooks/useSynchronizedTimer';
 import { useTimerBgm } from '../hooks/useTimerBgm';
@@ -218,13 +220,14 @@ export function UserDashboard() {
   }
 
   // =========================================================================
-  // INSTRUCTIONS SCREEN (PER ROUND BEFORE EACH ROUND STARTS)
+  // INSTRUCTIONS SCREEN (PER ROUND BEFORE EACH ROUND STARTS — RULES IMAGE)
   // =========================================================================
   if (quizState.status === 'instructions') {
     const stepCfg = roundConfigs.find((c) => c.round_number === quizState.current_round);
+    const rulesImg = quizState.rules_images?.[quizState.current_round - 1] || null;
     return (
-      <div className="flex h-screen w-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950/35 to-slate-950 p-10 text-white">
-        <div className="flex items-center justify-between">
+      <div className="flex h-screen w-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950/35 to-slate-950 p-6 text-white">
+        <div className="flex shrink-0 items-center justify-between">
           <span className="text-sm font-bold uppercase tracking-widest text-blue-400">
             Round {quizState.current_round} Rules &amp; Instructions
           </span>
@@ -235,11 +238,15 @@ export function UserDashboard() {
           </div>
         </div>
 
-        <div className="mx-auto w-full max-w-6xl rounded-3xl border border-slate-800 bg-slate-900/90 p-10 shadow-2xl">
-          <RoundRulesCard roundNumber={quizState.current_round} config={stepCfg} />
+        <div className="mx-auto my-4 flex min-h-0 w-full max-w-6xl flex-1 flex-col rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl">
+          <RoundRulesCard
+            roundNumber={quizState.current_round}
+            config={stepCfg}
+            rulesImageUrl={rulesImg}
+          />
         </div>
 
-        <div className="text-center text-sm text-slate-500">
+        <div className="shrink-0 text-center text-sm text-slate-500">
           Round {quizState.current_round} of 4 • Controlled by Quiz Administrator
         </div>
       </div>
@@ -333,61 +340,8 @@ export function UserDashboard() {
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950/35 to-slate-950 p-2.5 text-white">
-      {/* 1. COMPACT TOP POINTS TABLE (All 6 Houses + Dedicated Audience Block + School Logo) */}
-      <header className="mb-2 flex shrink-0 items-stretch gap-2">
-        <div className="grid flex-1 grid-cols-7 gap-2">
-          {houses.map((h) => {
-            const isAnswering = quizState.answering_house === h.name;
-            return (
-              <div
-                key={h.name}
-                className={`rounded-xl border px-3 py-1.5 transition-all ${
-                  isAnswering
-                    ? 'border-white/80 bg-gradient-to-br from-blue-600/30 to-indigo-700/20 shadow-md ring-2 ring-blue-400'
-                    : 'border-slate-800 bg-slate-900/90'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="truncate text-xs font-bold uppercase tracking-wide text-slate-200">
-                    {h.name}
-                  </span>
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: HOUSE_COLORS[h.name] ?? h.color_hex }}
-                  />
-                </div>
-                <div className="mt-0.5 text-2xl font-black leading-none text-white">
-                  {h.score}
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Dedicated Audience Block */}
-          <div
-            className={`rounded-xl border px-3 py-1.5 transition-all duration-500 ${
-              isAudienceMode
-                ? 'border-cyan-300 bg-gradient-to-br from-cyan-500/35 to-teal-600/25 shadow-lg ring-2 ring-cyan-300 [transform:rotateY(360deg)]'
-                : 'border-slate-800 bg-slate-900/80'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-1">
-              <span className="truncate text-xs font-bold uppercase tracking-wide text-cyan-300">
-                Audience
-              </span>
-              <Users className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
-            </div>
-            <div className="mt-1 text-xs font-black uppercase tracking-wider text-white">
-              {isAudienceMode ? 'AUDIENCE TURN' : 'No Marks'}
-            </div>
-          </div>
-        </div>
-
-        <SchoolLogoBadge url={quizState.school_logo_url} size="md" />
-      </header>
-
-      {/* 2. COMPACT METADATA & TIMER BAR */}
-      <div className="mb-2 flex shrink-0 items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-1.5">
+      {/* 1. COMPACT METADATA, TIMER & TOP-RIGHT SCHOOL LOGO BAR */}
+      <div className="mb-2 flex shrink-0 items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-1.5">
         <div className="flex flex-wrap items-center gap-3">
           {/* Round Name */}
           <div className="flex items-baseline gap-1.5">
@@ -404,13 +358,13 @@ export function UserDashboard() {
           {/* Answering House / Audience */}
           <div className="flex items-center gap-1.5">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              {isAudienceMode ? 'For' : 'House'}
+              {isAudienceMode ? 'For' : 'Answering'}
             </span>
             <div className="flex items-center gap-1.5 text-base font-extrabold text-white">
               {isAudienceMode ? (
                 <>
                   <Users className="h-4 w-4 text-cyan-400" />
-                  <span className="text-cyan-300">Audience</span>
+                  <span className="text-cyan-300">Audience Turn</span>
                 </>
               ) : (
                 <>
@@ -422,14 +376,27 @@ export function UserDashboard() {
                           quizState.answering_house !== 'Audience' &&
                           HOUSE_COLORS[quizState.answering_house]) ||
                         answeringHouseObj?.color_hex ||
-                        '#3b82f6',
+                        '#64748b',
                     }}
                   />
-                  {quizState.answering_house ?? '—'}
+                  {quizState.answering_house ?? 'Select House'}
                 </>
               )}
             </div>
           </div>
+
+          {/* Selecting House (tracked independently) */}
+          {activeQuestion && quizState.original_house && (
+            <>
+              <div className="h-5 w-px bg-slate-800" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
+                <span className="text-[10px] uppercase tracking-wider text-slate-400">
+                  Selected By:
+                </span>
+                <span className="text-white">{quizState.original_house}</span>
+              </div>
+            </>
+          )}
 
           <div className="h-5 w-px bg-slate-800" />
 
@@ -471,7 +438,7 @@ export function UserDashboard() {
           )}
         </div>
 
-        {/* Synchronized Timer */}
+        {/* Synchronized Timer + Theme + Logo */}
         <div className="flex items-center gap-2.5">
           <div className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-1">
             <Clock className="h-5 w-5 text-slate-400" />
@@ -500,16 +467,34 @@ export function UserDashboard() {
               <Volume2 className="h-3.5 w-3.5" /> Enable Audio
             </button>
           )}
+          <SchoolLogoBadge url={quizState.school_logo_url} size="md" />
         </div>
       </div>
 
+      {/* 2. DEDICATED TWO-ROW FULL-COLOR SIX-HOUSE SCORECARD + SEPARATE AUDIENCE BLOCK */}
+      <div className="mb-2 shrink-0">
+        <HouseScoreboardSection
+          houses={houses}
+          selectedHouse={quizState.original_house}
+          answeringHouse={quizState.answering_house}
+          hasActiveQuestion={Boolean(quizState.active_question_id)}
+          compact
+        />
+      </div>
+
       {/* 3. PROMINENT QUESTION PALETTE OR MAXIMIZED QUESTION IMAGE STAGE */}
-      <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5">
+      <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5">
+        <ResultSweepOverlay
+          feedbackType={quizState.feedback_type}
+          feedbackNonce={quizState.feedback_nonce}
+        />
         {!activeQuestion ? (
           <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden p-1">
             <div className="shrink-0 text-center">
               <div className="text-2xl font-black text-white">
-                {quizState.answering_house ?? 'Next House'} to select a question number
+                {quizState.answering_house
+                  ? `${quizState.answering_house} to select a question number`
+                  : 'Select a question number from the palette below'}
               </div>
               <p className="text-sm text-slate-400">
                 Round {quizState.current_round} — {activeRoundConfig?.name} • Select from available numbers below
@@ -611,8 +596,10 @@ export function UserDashboard() {
             <div className="inline-block rounded-2xl bg-blue-600/20 px-8 py-4 text-4xl font-black text-blue-300">
               Question #{activeQuestion.question_number} Selected
             </div>
-            <p className="mt-4 text-xl text-slate-400">
-              Waiting for the Quiz Administrator to reveal the question...
+            <p className="mt-4 text-xl text-slate-300">
+              {!activeQuestion.is_backup && !quizState.answering_house
+                ? 'Select the Answering House to reveal the question.'
+                : 'Waiting for the Quiz Administrator to reveal the question...'}
             </p>
           </div>
         ) : displayImageUrl && !imageError ? (

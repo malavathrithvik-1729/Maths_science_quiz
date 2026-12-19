@@ -180,3 +180,25 @@
 [data-quiz-theme="cream"] .bg-indigo-600 {
   color: #ffffff !important;
 }
+
+/* Synchronized left-to-right light sweep animation for Correct / Wrong */
+@keyframes quiz-light-sweep {
+  0% {
+    transform: translateX(-115%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(115%);
+    opacity: 0;
+  }
+}
+
+.animate-quiz-sweep {
+  animation: quiz-light-sweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

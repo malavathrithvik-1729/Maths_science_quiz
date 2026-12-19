@@ -22,8 +22,50 @@ export const HOUSE_COLORS: Record<HouseName, string> = {
   Gurudrona: '#2563eb',  // Blue
   Hanuman: '#f97316',    // Orange
   Karan: '#dc2626',      // Red
-  Vasista: '#38bdf8',    // Aerial Blue
+  Vasista: '#38bdf8',    // Light Blue
   Viswamitra: '#9333ea', // Purple
+};
+
+export const HOUSE_CARD_STYLES: Record<
+  HouseName,
+  { bg: string; text: string; mutedText: string; badgeBg: string }
+> = {
+  Bheesma: {
+    bg: '#eab308',
+    text: '#0f172a',
+    mutedText: '#422006',
+    badgeBg: 'rgba(15, 23, 42, 0.14)',
+  },
+  Gurudrona: {
+    bg: '#2563eb',
+    text: '#ffffff',
+    mutedText: '#dbeafe',
+    badgeBg: 'rgba(255, 255, 255, 0.18)',
+  },
+  Hanuman: {
+    bg: '#f97316',
+    text: '#ffffff',
+    mutedText: '#ffedd5',
+    badgeBg: 'rgba(255, 255, 255, 0.18)',
+  },
+  Karan: {
+    bg: '#dc2626',
+    text: '#ffffff',
+    mutedText: '#fee2e2',
+    badgeBg: 'rgba(255, 255, 255, 0.18)',
+  },
+  Vasista: {
+    bg: '#38bdf8',
+    text: '#0f172a',
+    mutedText: '#0c4a6e',
+    badgeBg: 'rgba(15, 23, 42, 0.14)',
+  },
+  Viswamitra: {
+    bg: '#9333ea',
+    text: '#ffffff',
+    mutedText: '#f3e8ff',
+    badgeBg: 'rgba(255, 255, 255, 0.18)',
+  },
 };
 
 export type QuizStatus =
@@ -85,7 +127,10 @@ export interface QuizState {
   instruction_step: 1 | 2 | 3;
   intro_page?: 1 | 2 | 3 | 4;
   intro_images?: string[];
+  rules_images?: string[];
   school_logo_url?: string | null;
+  feedback_type?: 'correct' | 'wrong' | null;
+  feedback_nonce?: number;
   active_question_id: string | null;
   answering_house: AnsweringTarget | null;
   original_house: HouseName | null;
