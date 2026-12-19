@@ -332,88 +332,90 @@ export function UserDashboard() {
   const isScienceLocked = mathsRemaining > 0;
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950/35 to-slate-950 p-5 text-white">
-      {/* 1. TOP POINTS TABLE (All 6 Houses + Dedicated Audience Block + School Logo) */}
-      <header className="mb-4 flex items-stretch gap-3">
-        <div className="grid flex-1 grid-cols-7 gap-3">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950/35 to-slate-950 p-2.5 text-white">
+      {/* 1. COMPACT TOP POINTS TABLE (All 6 Houses + Dedicated Audience Block + School Logo) */}
+      <header className="mb-2 flex shrink-0 items-stretch gap-2">
+        <div className="grid flex-1 grid-cols-7 gap-2">
           {houses.map((h) => {
             const isAnswering = quizState.answering_house === h.name;
             return (
               <div
                 key={h.name}
-                className={`rounded-2xl border px-4 py-2.5 transition-all ${
+                className={`rounded-xl border px-3 py-1.5 transition-all ${
                   isAnswering
-                    ? 'border-white/80 bg-gradient-to-br from-blue-600/30 to-indigo-700/20 shadow-lg ring-2 ring-blue-400'
+                    ? 'border-white/80 bg-gradient-to-br from-blue-600/30 to-indigo-700/20 shadow-md ring-2 ring-blue-400'
                     : 'border-slate-800 bg-slate-900/90'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="truncate text-sm font-bold uppercase tracking-wide text-slate-200">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate text-xs font-bold uppercase tracking-wide text-slate-200">
                     {h.name}
                   </span>
                   <span
-                    className="h-3 w-3 shrink-0 rounded-full"
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: HOUSE_COLORS[h.name] ?? h.color_hex }}
                   />
                 </div>
-                <div className="mt-0.5 text-3xl font-black text-white">{h.score}</div>
+                <div className="mt-0.5 text-2xl font-black leading-none text-white">
+                  {h.score}
+                </div>
               </div>
             );
           })}
 
           {/* Dedicated Audience Block */}
           <div
-            className={`rounded-2xl border px-4 py-2.5 transition-all duration-500 ${
+            className={`rounded-xl border px-3 py-1.5 transition-all duration-500 ${
               isAudienceMode
-                ? 'border-cyan-300 bg-gradient-to-br from-cyan-500/35 to-teal-600/25 shadow-xl ring-2 ring-cyan-300 [transform:rotateY(360deg)]'
+                ? 'border-cyan-300 bg-gradient-to-br from-cyan-500/35 to-teal-600/25 shadow-lg ring-2 ring-cyan-300 [transform:rotateY(360deg)]'
                 : 'border-slate-800 bg-slate-900/80'
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="truncate text-sm font-bold uppercase tracking-wide text-cyan-300">
+            <div className="flex items-center justify-between gap-1">
+              <span className="truncate text-xs font-bold uppercase tracking-wide text-cyan-300">
                 Audience
               </span>
-              <Users className="h-4 w-4 shrink-0 text-cyan-400" />
+              <Users className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
             </div>
-            <div className="mt-1.5 text-sm font-black uppercase tracking-wider text-white">
+            <div className="mt-1 text-xs font-black uppercase tracking-wider text-white">
               {isAudienceMode ? 'AUDIENCE TURN' : 'No Marks'}
             </div>
           </div>
         </div>
 
-        <SchoolLogoBadge url={quizState.school_logo_url} size="lg" />
+        <SchoolLogoBadge url={quizState.school_logo_url} size="md" />
       </header>
 
-      {/* 2. METADATA & TIMER BAR */}
-      <div className="mb-4 flex items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 px-6 py-3">
-        <div className="flex flex-wrap items-center gap-4">
+      {/* 2. COMPACT METADATA & TIMER BAR */}
+      <div className="mb-2 flex shrink-0 items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-1.5">
+        <div className="flex flex-wrap items-center gap-3">
           {/* Round Name */}
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Current Round
-            </div>
-            <div className="text-xl font-extrabold text-blue-400">
-              Round {quizState.current_round}: {activeRoundConfig?.name}
-            </div>
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Round
+            </span>
+            <span className="text-base font-extrabold text-blue-400">
+              {quizState.current_round}: {activeRoundConfig?.name}
+            </span>
           </div>
 
-          <div className="h-8 w-px bg-slate-800" />
+          <div className="h-5 w-px bg-slate-800" />
 
           {/* Answering House / Audience */}
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              {isAudienceMode ? 'Question For' : 'Answering House'}
-            </div>
-            <div className="flex items-center gap-2 text-xl font-extrabold text-white">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              {isAudienceMode ? 'For' : 'House'}
+            </span>
+            <div className="flex items-center gap-1.5 text-base font-extrabold text-white">
               {isAudienceMode ? (
                 <>
-                  <Users className="h-5 w-5 text-cyan-400" />
+                  <Users className="h-4 w-4 text-cyan-400" />
                   <span className="text-cyan-300">Audience</span>
                 </>
               ) : (
                 <>
                   <span
-                    className="h-3 w-3 rounded-full"
+                    className="h-2.5 w-2.5 rounded-full"
                     style={{
                       backgroundColor:
                         (quizState.answering_house &&
@@ -429,74 +431,52 @@ export function UserDashboard() {
             </div>
           </div>
 
-          <div className="h-8 w-px bg-slate-800" />
+          <div className="h-5 w-px bg-slate-800" />
 
           {/* Question Type (Direct / Passed / Audience) */}
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Question Type
-            </div>
-            <span
-              className={`inline-block rounded-lg px-3 py-0.5 text-sm font-bold ${
-                isAudienceMode
-                  ? 'bg-cyan-500/20 text-cyan-300'
-                  : quizState.question_type === 'Passed'
-                    ? 'bg-amber-500/20 text-amber-300'
-                    : 'bg-emerald-500/20 text-emerald-300'
-              }`}
-            >
-              {isAudienceMode ? 'Audience' : quizState.question_type}
-            </span>
-          </div>
+          <span
+            className={`inline-block rounded-md px-2.5 py-0.5 text-xs font-bold ${
+              isAudienceMode
+                ? 'bg-cyan-500/20 text-cyan-300'
+                : quizState.question_type === 'Passed'
+                  ? 'bg-amber-500/20 text-amber-300'
+                  : 'bg-emerald-500/20 text-emerald-300'
+            }`}
+          >
+            {isAudienceMode ? 'Audience' : quizState.question_type}
+          </span>
 
           {/* Question Number, Subject & Marks */}
           {activeQuestion && (
             <>
-              <div className="h-8 w-px bg-slate-800" />
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Question
-                </div>
-                <div className="text-xl font-extrabold text-white">
-                  #{activeQuestion.question_number}
-                </div>
-              </div>
+              <div className="h-5 w-px bg-slate-800" />
+              <span className="text-base font-extrabold text-white">
+                Q#{activeQuestion.question_number}
+              </span>
 
-              <div className="h-8 w-px bg-slate-800" />
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Subject
-                </div>
-                <span
-                  className={`inline-block rounded-lg px-3 py-0.5 text-base font-extrabold ${
-                    activeQuestion.subject === 'Maths'
-                      ? 'bg-blue-500/25 text-blue-300'
-                      : 'bg-emerald-500/25 text-emerald-300'
-                  }`}
-                >
-                  {activeQuestion.subject === 'Maths' ? 'M – Maths' : 'S – Science'}
-                </span>
-              </div>
+              <span
+                className={`inline-block rounded-md px-2.5 py-0.5 text-xs font-extrabold ${
+                  activeQuestion.subject === 'Maths'
+                    ? 'bg-blue-500/25 text-blue-300'
+                    : 'bg-emerald-500/25 text-emerald-300'
+                }`}
+              >
+                {activeQuestion.subject === 'Maths' ? 'M – Maths' : 'S – Science'}
+              </span>
 
-              <div className="h-8 w-px bg-slate-800" />
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Marks
-                </div>
-                <div className="flex items-center gap-1 text-xl font-extrabold text-emerald-400">
-                  <Award className="h-5 w-5" /> +{availableMarks}
-                </div>
+              <div className="flex items-center gap-1 text-base font-extrabold text-emerald-400">
+                <Award className="h-4 w-4" /> +{availableMarks}
               </div>
             </>
           )}
         </div>
 
         {/* Synchronized Timer */}
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-950 px-5 py-2">
-            <Clock className="h-6 w-6 text-slate-400" />
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-1">
+            <Clock className="h-5 w-5 text-slate-400" />
             <div
-              className={`font-mono text-4xl font-black ${
+              className={`font-mono text-3xl font-black leading-none ${
                 isExpired
                   ? 'text-red-400'
                   : remainingSeconds <= 5 && quizState.timer_status === 'running'
@@ -523,8 +503,8 @@ export function UserDashboard() {
         </div>
       </div>
 
-      {/* 3. PROMINENT QUESTION PALETTE OR QUESTION IMAGE STAGE */}
-      <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/70 p-4">
+      {/* 3. PROMINENT QUESTION PALETTE OR MAXIMIZED QUESTION IMAGE STAGE */}
+      <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5">
         {!activeQuestion ? (
           <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden p-1">
             <div className="shrink-0 text-center">
