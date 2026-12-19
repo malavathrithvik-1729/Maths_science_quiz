@@ -711,28 +711,15 @@ export function UserDashboard() {
           </div>
         ) : displayImageUrl && !imageError ? (
           quizState.answer_revealed && activeQuestion.answer_image_url ? (
-            <div className="grid h-full w-full grid-cols-2 gap-4">
-              <div className="flex min-h-0 flex-col rounded-2xl border border-slate-800 bg-slate-950/60 p-3">
-                <div className="mb-2 text-center text-xs font-bold uppercase tracking-widest text-slate-400">
-                  Question #{activeQuestion.question_number}
-                </div>
-                <img
-                  src={displayImageUrl}
-                  alt={`Round ${quizState.current_round} Question ${activeQuestion.question_number}`}
-                  onError={() => setImageError(true)}
-                  className="min-h-0 flex-1 rounded-xl object-contain"
-                />
+            <div className="flex h-full w-full flex-col rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-2">
+              <div className="mb-1 shrink-0 text-center text-xs font-bold uppercase tracking-widest text-emerald-400">
+                Correct Answer — Q#{activeQuestion.question_number}
               </div>
-              <div className="flex min-h-0 flex-col rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-3">
-                <div className="mb-2 text-center text-xs font-bold uppercase tracking-widest text-emerald-400">
-                  Correct Answer
-                </div>
-                <img
-                  src={activeQuestion.answer_image_url}
-                  alt={`Round ${quizState.current_round} Answer ${activeQuestion.question_number}`}
-                  className="min-h-0 flex-1 rounded-xl object-contain"
-                />
-              </div>
+              <img
+                src={activeQuestion.answer_image_url}
+                alt={`Round ${quizState.current_round} Answer ${activeQuestion.question_number}`}
+                className="min-h-0 flex-1 rounded-xl object-contain"
+              />
             </div>
           ) : (
             <img
