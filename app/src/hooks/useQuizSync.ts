@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  getFeedbackChannelName,
+  type AnswerFeedbackEvent,
+  type AnswerFeedbackType,
+} from '../lib/quizFeedback';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { House, Question, QuizState, RoundConfig } from '../types/quiz';
 
@@ -27,9 +32,11 @@ export function useQuizSync(options: UseQuizSyncOptions = {}) {
     isSupabaseConfigured ? 'connecting' : 'unconfigured'
   );
   const [clockOffsetMs, setClockOffsetMs] = useState<number>(0);
+  const [lastFeedback, setLastFeedback] = useState<AnswerFeedbackEvent | null>(null);
 
   const isMountedRef = useRef(true);
   const hasServerRpcRef = useRef(false);
+  const feedbackSeqRef = useRef(0);
 
   const syncServerClock = useCallback(async () => {
     if (!isSupabaseConfigured) return;
@@ -192,6 +199,23 @@ export function useQuizSync(options: UseQuizSyncOptions = {}) {
         }
       });
 
+    const feedbackChannel = supabase
+      .channel(getFeedbackChannelName())
+      .on('broadcast', { event: 'answer_feedback' }, ({ payload }) => {
+        if (!isMountedRef.current || !payload || typeof payload !== 'object') return;
+        const type = (payload as { type?: unknown }).type;
+        const questionId = (payload as { questionId?: unknown }).questionId;
+        if (type === 'correct' || type === 'wrong') {
+          feedbackSeqRef.current += 1;
+          setLastFeedback({
+            type: type as AnswerFeedbackType,
+            questionId: typeof questionId === 'string' ? questionId : '',
+            key: feedbackSeqRef.current,
+          });
+        }
+      })
+      .subscribe();
+
     const handleOnline = () => {
       setConnectionStatus('reconnecting');
       void fetchAllState();
@@ -211,6 +235,7 @@ export function useQuizSync(options: UseQuizSyncOptions = {}) {
       window.removeEventListener('online', handleOnline);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       void supabase.removeChannel(channel);
+      void supabase.removeChannel(feedbackChannel);
     };
   }, [fetchAllState, isAdmin]);
 
@@ -233,6 +258,7 @@ export function useQuizSync(options: UseQuizSyncOptions = {}) {
     error,
     connectionStatus,
     clockOffsetMs,
+    lastFeedback,
     refetch: fetchAllState,
   };
 }

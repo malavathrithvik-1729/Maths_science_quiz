@@ -18,6 +18,7 @@ export function UserDashboard() {
     loading,
     connectionStatus,
     clockOffsetMs,
+    lastFeedback,
   } = useQuizSync({ isAdmin: false });
 
   const { remainingSeconds, isExpired } = useSynchronizedTimer(quizState, clockOffsetMs);
@@ -30,66 +31,32 @@ export function UserDashboard() {
   const [imageError, setImageError] = useState(false);
   const [sweepType, setSweepType] = useState<'green' | 'red' | null>(null);
   const [sweepKey, setSweepKey] = useState(0);
-
-  const prevScoreSumRef = useRef<number | null>(null);
-  const prevHouseRef = useRef<string | null>(null);
-  const prevQStatusRef = useRef<string | null>(null);
-  const redDelayRef = useRef<number | null>(null);
-
-  const totalScoreSum = houses.reduce((sum, h) => sum + h.score, 0);
+  const sweepTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const prevSum = prevScoreSumRef.current;
-    const prevHouse = prevHouseRef.current;
-    const prevQStatus = prevQStatusRef.current;
-    const currHouse = quizState?.answering_house ?? null;
-    const currQStatus = activeQuestion?.status ?? null;
+    if (!lastFeedback) return;
 
-    const triggerSweep = (type: 'green' | 'red') => {
-      if (redDelayRef.current) {
-        window.clearTimeout(redDelayRef.current);
-        redDelayRef.current = null;
-      }
-      setSweepType(type);
-      setSweepKey((k) => k + 1);
-      window.setTimeout(() => setSweepType(null), 1650);
-    };
-
-    if (prevSum !== null && totalScoreSum > prevSum) {
-      triggerSweep('green');
-    } else if (
-      quizState?.status === 'active' &&
-      activeQuestion &&
-      quizState.question_type === 'Passed' &&
-      prevHouse !== null &&
-      currHouse !== prevHouse
-    ) {
-      triggerSweep('red');
-    } else if (
-      quizState?.status === 'active' &&
-      activeQuestion &&
-      prevQStatus !== 'completed' &&
-      currQStatus === 'completed'
-    ) {
-      // Wait briefly so if houses.score update arrives right after questions.status='completed',
-      // we show Green instead of a false Red flash.
-      if (redDelayRef.current) window.clearTimeout(redDelayRef.current);
-      redDelayRef.current = window.setTimeout(() => {
-        triggerSweep('red');
-      }, 350);
+    if (sweepTimeoutRef.current) {
+      window.clearTimeout(sweepTimeoutRef.current);
+      sweepTimeoutRef.current = null;
     }
 
-    prevScoreSumRef.current = totalScoreSum;
-    prevHouseRef.current = currHouse;
-    prevQStatusRef.current = currQStatus;
-  }, [
-    totalScoreSum,
-    quizState?.status,
-    quizState?.question_type,
-    quizState?.answering_house,
-    activeQuestion?.id,
-    activeQuestion?.status,
-  ]);
+    setSweepType(lastFeedback.type === 'correct' ? 'green' : 'red');
+    setSweepKey(lastFeedback.key);
+
+    sweepTimeoutRef.current = window.setTimeout(() => {
+      setSweepType(null);
+      sweepTimeoutRef.current = null;
+    }, 1650);
+  }, [lastFeedback]);
+
+  useEffect(() => {
+    return () => {
+      if (sweepTimeoutRef.current) {
+        window.clearTimeout(sweepTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const activeImageUrl =
     quizState?.hint_used && activeQuestion?.hint_image_url

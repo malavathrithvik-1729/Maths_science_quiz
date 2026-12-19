@@ -25,6 +25,7 @@ import {
   getAvailableMarks,
   getNextEligibleHouse,
 } from '../../lib/quizLogic';
+import { broadcastAnswerFeedback } from '../../lib/quizFeedback';
 import { supabase } from '../../lib/supabase';
 import { useSynchronizedTimer } from '../../hooks/useSynchronizedTimer';
 import { useTimerBgm } from '../../hooks/useTimerBgm';
@@ -372,6 +373,7 @@ export function LiveQuizControl({
             answer_revealed: true,
           })
           .eq('id', 1);
+        void broadcastAnswerFeedback('correct', activeQuestion.id);
         setWrongState(false);
         await onRefresh();
         return;
@@ -395,6 +397,7 @@ export function LiveQuizControl({
         .from('quiz_state')
         .update({ answer_revealed: true })
         .eq('id', 1);
+      void broadcastAnswerFeedback('correct', activeQuestion.id);
       setWrongState(false);
       await onRefresh();
     } catch (err) {
@@ -406,6 +409,8 @@ export function LiveQuizControl({
 
   const handleWrong = async () => {
     if (!activeQuestion) return;
+
+    void broadcastAnswerFeedback('wrong', activeQuestion.id);
 
     // Audience or Round 2: ends the question immediately with 0 marks and reveals the answer
     if (quizState.answering_house === 'Audience' || quizState.current_round === 2) {
