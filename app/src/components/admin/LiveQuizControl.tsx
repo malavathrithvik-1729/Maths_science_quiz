@@ -30,6 +30,7 @@ import { supabase } from '../../lib/supabase';
 import { useSynchronizedTimer } from '../../hooks/useSynchronizedTimer';
 import { useTimerBgm } from '../../hooks/useTimerBgm';
 import {
+  DEFAULT_RULE_IMAGES,
   HOUSE_COLORS,
   HOUSE_SEQUENCE,
   type AnsweringTarget,
@@ -927,8 +928,16 @@ export function LiveQuizControl({
   if (quizState.status === 'instructions') {
     const roundIdx = quizState.current_round - 1;
     const ruleImages = Array.isArray(quizState.rule_images) ? quizState.rule_images : [];
-    const ruleImageUrl = ruleImages[roundIdx] || '';
+    const customRuleImage = ruleImages[roundIdx] || '';
+    const ruleImageUrl = customRuleImage || DEFAULT_RULE_IMAGES[roundIdx] || '';
     const stepCfg = roundConfigs.find((c) => c.round_number === quizState.current_round);
+
+    const handleResetRuleImage = async () => {
+      const nextRules = [...ruleImages];
+      while (nextRules.length < 4) nextRules.push('');
+      nextRules[roundIdx] = '';
+      await updateQuizState({ rule_images: nextRules });
+    };
 
     return (
       <div className="mx-auto max-w-5xl space-y-6 rounded-3xl border border-slate-800 bg-slate-900 p-8">
@@ -948,21 +957,29 @@ export function LiveQuizControl({
             </h2>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500">
-            <Upload className="h-4 w-4" />
-            {uploadingIntro
-              ? 'Uploading...'
-              : ruleImageUrl
-                ? 'Replace Rule Image'
-                : 'Upload Rule Image'}
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => handleRuleImageUpload(roundIdx, e)}
-              disabled={uploadingIntro}
-              className="hidden"
-            />
-          </label>
+          <div className="flex items-center gap-2.5">
+            {customRuleImage && (
+              <button
+                type="button"
+                onClick={handleResetRuleImage}
+                disabled={busy || uploadingIntro}
+                className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+              >
+                Reset to Default
+              </button>
+            )}
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500">
+              <Upload className="h-4 w-4" />
+              {uploadingIntro ? 'Uploading...' : 'Replace Rule Image'}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleRuleImageUpload(roundIdx, e)}
+                disabled={uploadingIntro}
+                className="hidden"
+              />
+            </label>
+          </div>
         </div>
 
         <div className="flex min-h-[380px] items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/70 p-4">

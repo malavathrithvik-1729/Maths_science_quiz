@@ -5,7 +5,7 @@ import { useQuizSync } from '../hooks/useQuizSync';
 import { useSynchronizedTimer } from '../hooks/useSynchronizedTimer';
 import { useTimerBgm } from '../hooks/useTimerBgm';
 import { formatTimer, getAvailableMarks } from '../lib/quizLogic';
-import { HOUSE_COLORS } from '../types/quiz';
+import { DEFAULT_RULE_IMAGES, HOUSE_COLORS } from '../types/quiz';
 
 export function UserDashboard() {
   const {
@@ -249,8 +249,9 @@ export function UserDashboard() {
   // INSTRUCTIONS SCREEN (RULE IMAGE PLACEHOLDER PER ROUND)
   // =========================================================================
   if (quizState.status === 'instructions') {
+    const roundIdx = quizState.current_round - 1;
     const ruleImages = Array.isArray(quizState.rule_images) ? quizState.rule_images : [];
-    const ruleImageUrl = ruleImages[quizState.current_round - 1] || '';
+    const ruleImageUrl = ruleImages[roundIdx] || DEFAULT_RULE_IMAGES[roundIdx] || '';
     const stepCfg = roundConfigs.find((c) => c.round_number === quizState.current_round);
     return (
       <div className="flex h-screen w-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950/35 to-slate-950 p-6 text-white">

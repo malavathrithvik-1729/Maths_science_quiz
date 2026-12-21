@@ -26,6 +26,13 @@ export const HOUSE_COLORS: Record<HouseName, string> = {
   Viswamitra: '#9333ea', // Purple
 };
 
+export const DEFAULT_RULE_IMAGES: string[] = [
+  '/rules/round-1.jpg',
+  '/rules/round-2.jpg',
+  '/rules/round-3.jpg',
+  '/rules/round-4.jpg',
+];
+
 export type QuizStatus =
   | 'not_started'
   | 'intro'
